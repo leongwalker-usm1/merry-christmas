@@ -1,0 +1,71 @@
+#include <iostream>
+#include <windows.h>
+#include <cstdlib>
+#include <ctime>
+using namespace std;
+
+// 设置文字颜色
+void setColor(int color) {
+    SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), color);
+}
+
+void hideCursor() {
+    CONSOLE_CURSOR_INFO info = {1, FALSE};
+    SetConsoleCursorInfo(GetStdHandle(STD_OUTPUT_HANDLE), &info);
+}
+
+// 移动光标到 (x, y)
+void gotoxy(int x, int y) {
+    COORD pos = {(SHORT)x, (SHORT)y};
+    SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), pos);
+}
+
+int main() {
+    srand((unsigned)time(NULL));
+    hideCursor();
+
+    const int treeHeight = 12;
+    const int startX = 30;   // 树尖所在的列
+    const int startY = 2;    // 树尖所在的行
+
+    // 1. 树顶黄色星星
+    setColor(14);
+    gotoxy(startX, startY - 1);
+    cout << "*";
+
+    // 2. 逐行画树冠（每个星星随机颜色，带动画）
+    for (int i = 0; i < treeHeight; i++) {
+        int x = startX - i * 2;       // 每个星星占2格，向左扩展
+        int y = startY + i;
+        for (int j = 0; j < 2 * i + 1; j++) {
+            gotoxy(x + j * 2, y);
+            setColor(rand() % 14 + 1);   // 1~14 随机颜色
+            cout << "*";
+            Sleep(10);
+        }
+    }
+
+    // 3. 树干（黄色）
+    setColor(6);
+    for (int i = 0; i < 3; i++) {
+        gotoxy(startX - 2, startY + treeHeight + i);
+        cout << "* * *";
+    }
+
+    // 4. 祝福语
+    setColor(12);
+    gotoxy(startX - 8, startY + treeHeight + 4);
+    cout << "merry christmas";
+
+    // 5. 闪烁效果：不断随机重绘树上的星星
+    while (true) {
+        int i = rand() % treeHeight;
+        int j = rand() % (2 * i + 1);
+        gotoxy(startX - i * 2 + j * 2, startY + i);
+        setColor(rand() % 14 + 1);
+        cout << "*";
+        Sleep(20);
+    }
+
+    return 0;
+}
